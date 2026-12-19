@@ -7,14 +7,16 @@ on:
   workflow_dispatch:
 
 jobs:
-    app-lint-format-check:
-        uses: ./.github/workflows/app-lint-format-check.yml
-    app-build:
-        uses: ./.github/workflows/app-build.yml
+    backend-lint-format-check:
+        uses: ./.github/workflows/backend-lint-format-check.yml
+    frontend-lint-format-check:
+        uses: ./.github/workflows/frontend-lint-format-check.yml
+    release-please:
+        uses: ./.github/workflows/rp.yml
         secrets: inherit
 
     pipeline-success:
-        needs: [app-lint-format-check, app-build]
+        needs: [backend-lint-format-check, frontend-lint-format-check, release-please]
         runs-on: ubuntu-latest
         if: always()
         steps:

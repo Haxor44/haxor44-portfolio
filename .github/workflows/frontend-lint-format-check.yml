@@ -1,0 +1,48 @@
+name: Frontend (Vue) linting and formatting
+
+on:
+    workflow_call
+
+jobs:
+    lint:
+        runs-on: ubuntu-latest
+        defaults:
+            run:
+                working-directory: frontend
+        steps:
+            - uses: actions/checkout@v7
+
+            # The Vue app doesn't exist yet. Skip the remaining steps until
+            # frontend/package.json is added, instead of failing CI.
+            - name: Check for frontend app
+              id: app
+              working-directory: .
+              run: |
+                if [ -f frontend/package.json ]; then
+                  echo "exists=true" >> "$GITHUB_OUTPUT"
+                else
+                  echo "exists=false" >> "$GITHUB_OUTPUT"
+                  echo "::notice::No frontend/package.json found, skipping Vue lint."
+                fi
+
+            - name: Set up Node
+              if: steps.app.outputs.exists == 'true'
+              uses: actions/setup-node@v5
+              with:
+                node-version: 24
+                cache: npm
+                cache-dependency-path: frontend/package-lock.json
+
+            - name: Install dependencies
+              if: steps.app.outputs.exists == 'true'
+              run: npm ci
+
+            # ESLint with eslint-plugin-vue checks .vue, .js and .ts files.
+            - name: Lint
+              if: steps.app.outputs.exists == 'true'
+              run: npx eslint . --max-warnings 0
+
+            # Fails if any file isn't formatted the way Prettier would format it.
+            - name: Check formatting
+              if: steps.app.outputs.exists == 'true'
+              run: npx prettier --check .
