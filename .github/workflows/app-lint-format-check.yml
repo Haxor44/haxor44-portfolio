@@ -1,4 +1,4 @@
-name: Backend (Go) linting and formatting
+name: Go app linting and formatting
 
 on:
     workflow_call
